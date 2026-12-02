@@ -124,7 +124,6 @@ class SoftmaxActivation(ActivationLayer):
     """
     Funcao de ativacao Softmax estavel para classificacao multiclasse:
     f(x_i) = exp(x_i - max(x)) / sum(exp(x - max(x)))
-    f'(x) = f(x) * (1 - f(x)) (aproximacao diagonal para backward element-wise)
     """
 
     def activation_function(self, input_data: np.ndarray) -> np.ndarray:
@@ -135,6 +134,12 @@ class SoftmaxActivation(ActivationLayer):
     def derivative(self, input_data: np.ndarray) -> np.ndarray:
         s = self.activation_function(input_data)
         return s * (1.0 - s)
+
+    def backward_propagation(self, output_error: np.ndarray) -> np.ndarray:
+        p = self.output
+        dot = np.sum(output_error * p, axis=-1, keepdims=True)
+        return p * (output_error - dot)
+
 
 class LeakyReLUActivation(ActivationLayer):
     """
